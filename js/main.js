@@ -204,6 +204,107 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================
+  // 表彰モーダル（data/awards.json）
+  // ==========================================
+  const awardModal = document.getElementById('award-modal');
+  if (awardModal) {
+    const body = document.getElementById('award-body');
+    const nav = document.getElementById('award-nav');
+    const search = document.getElementById('award-search');
+    const select = document.getElementById('award-select');
+    const header = awardModal.querySelector('.award-modal-header');
+    const scroller = awardModal.querySelector('.award-modal');
+    let loaded = false;
+    const make = (tag, cls, text) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text) n.textContent = text;
+      return n;
+    };
+    const jump = (sec) => {
+      scroller.scrollTo({ top: sec.offsetTop - header.offsetHeight - 8, behavior: 'smooth' });
+    };
+    select.addEventListener('change', () => {
+      const sec = document.getElementById(select.value);
+      if (sec) jump(sec);
+      select.blur();
+    });
+    const render = (awards) => {
+      awards.forEach((a, i) => {
+        const sec = make('section', 'award-group');
+        sec.id = 'award-' + i;
+        sec.appendChild(make('h4', 'award-group-title', a.name));
+        a.categories.forEach((c) => {
+          const block = make('div', 'award-category');
+          if (c.name) {
+            const h = make('p', 'award-category-title', c.name);
+            h.appendChild(make('span', 'award-category-count', c.recipients.length + (c.name.startsWith('優良') ? '団体' : '名')));
+            block.appendChild(h);
+          }
+          const ul = make('ul', 'award-list');
+          c.recipients.forEach((r) => {
+            const li = make('li', 'award-person');
+            li.appendChild(make('span', 'award-person-name', r.name));
+            if (r.org) li.appendChild(make('span', 'award-person-org', r.org));
+            li.dataset.q = (r.name + r.org).replace(/\s/g, '');
+            ul.appendChild(li);
+          });
+          block.appendChild(ul);
+          sec.appendChild(block);
+        });
+        body.appendChild(sec);
+        const link = make('button', 'award-nav-item', a.name.replace('広島県商工会', '県').replace('連合会長', '連会長'));
+        link.type = 'button';
+        link.addEventListener('click', () => jump(sec));
+        nav.appendChild(link);
+        const opt = make('option', '', a.name);
+        opt.value = sec.id;
+        select.appendChild(opt);
+      });
+      body.appendChild(make('p', 'award-empty', '該当する方が見つかりませんでした'));
+    };
+    search.addEventListener('input', () => {
+      const q = search.value.replace(/\s/g, '');
+      let hits = 0;
+      body.querySelectorAll('.award-group').forEach((sec) => {
+        let secHits = 0;
+        sec.querySelectorAll('.award-category').forEach((cat) => {
+          let catHits = 0;
+          cat.querySelectorAll('.award-person').forEach((li) => {
+            const on = !q || li.dataset.q.includes(q);
+            li.style.display = on ? '' : 'none';
+            if (on) catHits++;
+          });
+          cat.style.display = catHits ? '' : 'none';
+          secHits += catHits;
+        });
+        sec.style.display = secHits ? '' : 'none';
+        hits += secHits;
+      });
+      body.classList.toggle('is-empty', hits === 0);
+      header.classList.toggle('is-searching', !!q);
+    });
+    const open = () => {
+      if (!loaded) {
+        loaded = true;
+        fetch('data/awards.json').then(r => r.json()).then(render);
+      }
+      document.body.style.overflow = 'hidden';
+      awardModal.classList.add('is-active');
+    };
+    const close = () => {
+      awardModal.classList.remove('is-active');
+      document.body.style.overflow = '';
+    };
+    document.querySelectorAll('[data-open="award-modal"]').forEach(b => b.addEventListener('click', open));
+    awardModal.querySelector('.greeting-modal-close').addEventListener('click', close);
+    awardModal.addEventListener('click', (e) => { if (e.target === awardModal) close(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && awardModal.classList.contains('is-active')) close();
+    });
+  }
+
+  // ==========================================
   // 単会一覧（data/units.json から地協名簿順に生成）
   // ==========================================
   const groupsEl = document.getElementById('activity-groups');

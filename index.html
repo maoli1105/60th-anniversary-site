@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261008d">
+  <link rel="stylesheet" href="css/style.css?v=20261015c">
 </head>
 <body>
 
@@ -127,10 +127,11 @@
           <span class="program-name">60年のあゆみ</span>
           <span class="program-note">映像上映</span>
         </div>
-        <div class="program-item">
+        <button type="button" class="program-item program-item--link" data-open="award-modal">
           <span class="program-number">一、</span>
           <span class="program-name">表彰</span>
-        </div>
+          <span class="program-more">被表彰者名簿を見る</span>
+        </button>
         <div class="program-item">
           <span class="program-number">一、</span>
           <span class="program-name">記念講演</span>
@@ -462,6 +463,23 @@
     </div>
   </footer>
 
+  <!-- 表彰モーダル -->
+  <div class="greeting-modal-overlay" id="award-modal">
+    <div class="greeting-modal award-modal" role="dialog" aria-modal="true" aria-labelledby="award-modal-title">
+      <button class="greeting-modal-close" aria-label="閉じる">&times;</button>
+      <div class="award-modal-header">
+        <p class="award-modal-label">Awards</p>
+        <h3 class="award-modal-title" id="award-modal-title">被表彰者名簿</h3>
+        <input type="search" class="award-search" id="award-search" placeholder="お名前・単会名で探す" aria-label="お名前・単会名で探す">
+        <nav class="award-nav" id="award-nav"></nav>
+        <select class="award-select" id="award-select" aria-label="表彰の種類を選ぶ">
+          <option value="">表彰の種類を選ぶ</option>
+        </select>
+      </div>
+      <div class="award-modal-body" id="award-body"></div>
+    </div>
+  </div>
+
   <!-- 挨拶モーダル（transform の影響を避けるため body 直下に配置） -->
   <div class="greeting-modal-overlay" id="greeting-modal">
     <div class="greeting-modal">
@@ -478,6 +496,6 @@
     </div>
   </div>
 
-  <script src="js/main.js?v=20261008d"></script>
+  <script src="js/main.js?v=20261015c"></script>
 </body>
 </html>
