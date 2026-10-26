@@ -204,6 +204,100 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================
+  // マルシェ（data/marche.json）
+  // ==========================================
+  const marcheGrid = document.getElementById('marche-grid');
+  if (marcheGrid) {
+    const mk = (tag, cls, text) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text) n.textContent = text;
+      return n;
+    };
+    const pad = (n) => String(n).padStart(2, '0');
+    const divClass = (d) => d.includes('青年') && d.includes('女性') ? 'both' : (d.includes('青年') ? 'youth' : 'women');
+
+    // ---- モーダル ----
+    const modal = document.getElementById('marche-modal');
+    const mImg = document.getElementById('marche-modal-img');
+    const mBg = document.getElementById('marche-modal-bg');
+    const mPhoto = modal.querySelector('.marche-modal-photo');
+    const openShop = (shop) => {
+      mImg.src = shop.photo;
+      mImg.alt = shop.name;
+      mBg.style.backgroundImage = 'url(' + shop.photo + ')';
+      mPhoto.classList.toggle('is-portrait', !!shop.portrait);
+      document.getElementById('marche-modal-meta').textContent = pad(shop.no) + '　' + shop.shokokai + ' ' + shop.division;
+      document.getElementById('marche-modal-name').textContent = shop.name;
+      document.getElementById('marche-modal-main').textContent = shop.main;
+      const ul = document.getElementById('marche-modal-items');
+      ul.textContent = '';
+      shop.items.forEach((it) => {
+        const li = mk('li');
+        li.appendChild(mk('span', 'marche-item-name', it.name));
+        if (it.detail) li.appendChild(mk('span', 'marche-item-detail', it.detail));
+        ul.appendChild(li);
+      });
+      document.getElementById('marche-modal-sub').style.display = shop.items.length ? '' : 'none';
+      modal.querySelector('.greeting-modal').scrollTop = 0;
+      document.body.style.overflow = 'hidden';
+      modal.classList.add('is-active');
+    };
+    const closeShop = () => {
+      modal.classList.remove('is-active');
+      document.body.style.overflow = '';
+    };
+    modal.querySelector('.greeting-modal-close').addEventListener('click', closeShop);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeShop(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('is-active')) closeShop();
+    });
+
+    fetch('data/marche.json').then(r => r.json()).then((shops) => {
+      document.getElementById('marche-count').textContent = shops.length;
+
+      const cardObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            cardObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      shops.forEach((shop, i) => {
+        const card = mk('button', 'marche-card');
+        card.type = 'button';
+        card.style.setProperty('--i', i % 4);
+        const photo = mk('span', 'marche-card-photo' + (shop.portrait ? ' is-portrait' : ''));
+        if (shop.portrait) {
+          const bg = mk('span', 'marche-card-bg');
+          bg.style.backgroundImage = 'url(' + shop.photo + ')';
+          photo.appendChild(bg);
+        }
+        const img = mk('img');
+        img.src = shop.photo;
+        img.alt = shop.name;
+        img.loading = 'lazy';
+        photo.appendChild(img);
+        photo.appendChild(mk('span', 'marche-card-no', pad(shop.no)));
+        card.appendChild(photo);
+        const body = mk('span', 'marche-card-body');
+        const meta = mk('span', 'marche-card-meta');
+        meta.appendChild(mk('span', 'marche-tag marche-tag--' + divClass(shop.division), shop.division));
+        meta.appendChild(mk('span', 'marche-card-area', shop.shokokai));
+        body.appendChild(meta);
+        body.appendChild(mk('span', 'marche-card-name', shop.name));
+        body.appendChild(mk('span', 'marche-card-main', shop.main));
+        card.appendChild(body);
+        card.addEventListener('click', () => openShop(shop));
+        marcheGrid.appendChild(card);
+        cardObserver.observe(card);
+      });
+
+    });
+  }
+
+  // ==========================================
   // 表彰モーダル（data/awards.json）
   // ==========================================
   const awardModal = document.getElementById('award-modal');
