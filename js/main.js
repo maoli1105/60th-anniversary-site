@@ -140,7 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
             current = target;
             clearInterval(timer);
           }
-          el.textContent = current.toLocaleString() + suffix;
+          el.textContent = (target >= 1900 && target <= 2100 ? String(current) : current.toLocaleString()) + suffix;
         }, duration / steps);
         counterObserver.unobserve(el);
       }
