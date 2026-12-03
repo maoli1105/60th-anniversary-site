@@ -2903,3 +2903,5 @@ a.activity-card {
   .chart-value { font-size: 0.55rem; }
   .chart-label { font-size: 0.6rem; }
 }
+
+.nowrap { white-space: nowrap; }
