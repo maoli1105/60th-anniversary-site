@@ -402,9 +402,51 @@ a {
   background: var(--color-white);
 }
 
-.program-list {
-  max-width: 700px;
+.program-list,
+.program-parts {
+  max-width: 760px;
   margin: 0 auto;
+}
+
+.program-part + .program-part {
+  margin-top: 56px;
+}
+
+.program-part-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--color-navy);
+}
+
+.program-part-no {
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  color: var(--color-white);
+  background: var(--color-gold);
+  padding: 3px 12px;
+}
+
+.program-part-title {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  color: var(--color-navy);
+  letter-spacing: 0.08em;
+  margin: 0;
+}
+
+.program-part-time {
+  margin-left: auto;
+  font-size: 0.9rem;
+  color: var(--color-text-light);
+  letter-spacing: 0.05em;
+}
+
+a.program-item {
+  text-decoration: none;
 }
 
 .program-item {
@@ -424,9 +466,9 @@ a {
 
 .program-number {
   font-family: var(--font-heading);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   color: var(--color-gold);
-  width: 60px;
+  width: 44px;
   flex-shrink: 0;
 }
 
@@ -2817,4 +2859,22 @@ a.activity-card {
 
   .hero-decoration .line-h--top { top: 12%; }
   .hero-decoration .line-h--bottom { bottom: 4%; }
+}
+
+/* 会長写真 */
+.greeting-photo,
+.greeting-modal-photo {
+  overflow: hidden;
+}
+.greeting-photo img,
+.greeting-modal-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+@media (max-width: 768px) {
+  .program-part-title { font-size: 1.15rem; }
+  .program-part-time { margin-left: 0; width: 100%; }
+  .program-number { width: 32px; }
 }

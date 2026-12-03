@@ -378,13 +378,17 @@ document.addEventListener('DOMContentLoaded', () => {
       body.classList.toggle('is-empty', hits === 0);
       header.classList.toggle('is-searching', !!q);
     });
-    const open = () => {
-      if (!loaded) {
-        loaded = true;
-        fetch('data/awards.json').then(r => r.json()).then(render);
-      }
+    let ready = null;
+    const open = (e) => {
+      if (!ready) ready = fetch('data/awards.json').then(r => r.json()).then(render);
       document.body.style.overflow = 'hidden';
       awardModal.classList.add('is-active');
+      const target = e && e.currentTarget && e.currentTarget.dataset.target;
+      ready.then(() => {
+        if (search.value) { search.value = ''; search.dispatchEvent(new Event('input')); }
+        const sec = target && document.getElementById(target);
+        if (sec) jump(sec); else scroller.scrollTop = 0;
+      });
     };
     const close = () => {
       awardModal.classList.remove('is-active');
@@ -694,6 +698,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const card = link.closest('.greeting-card');
         modalName.textContent = card.querySelector('.greeting-name').textContent;
         modalDiv.textContent = card.querySelector('.greeting-division').textContent;
+        const photo = card.querySelector('.greeting-photo img');
+        modal.querySelector('.greeting-modal-photo').innerHTML = photo ? photo.outerHTML : '写真';
 
         // モーダルにタイプクラスを設定
         modal.querySelector('.greeting-modal').className = 'greeting-modal';
